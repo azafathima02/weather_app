@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 const API_KEY = "03e1a5c30751fb347bda9957c0e6f903";
 const BASE_URL = "https://api.openweathermap.org/data/2.5";
 
 function App() {
-  const [city, setCity] = useState(""); 
+  const [city, setCity] = useState("");
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [hasSearched, setHasSearched] = useState(false); 
+  const [hasSearched, setHasSearched] = useState(false);
 
   const fetchWeather = async (cityName) => {
     if (!cityName) return;
@@ -23,7 +23,7 @@ function App() {
       setWeather(data);
     } catch (err) {
       setError(err.message);
-      setWeather(null); 
+      setWeather(null);
     } finally {
       setLoading(false);
     }
@@ -32,7 +32,7 @@ function App() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (city.trim()) {
-      setHasSearched(true); 
+      setHasSearched(true);
       fetchWeather(city.trim());
     }
   };
@@ -41,7 +41,7 @@ function App() {
     <div
       style={{
         minHeight: "100vh",
-        background: "linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%)",
+        background: "linear-gradient(135deg, #3a60b7ff 0%, #3a60b7ff 0%)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -55,7 +55,7 @@ function App() {
           Weather App
         </h1>
         <p style={{ fontSize: "1.2rem", color: "#090909ff" }}>
-          Check real-time weather 
+          Check real-time weather
         </p>
       </header>
 
@@ -113,7 +113,7 @@ function App() {
       {weather && !loading && (
         <div
           style={{
-            background: "rgba(255, 255, 255, 0.2)",
+            background: "linear-gradient(135deg, #74b4ebff 0%, #ACB6E5 100%)",
             backdropFilter: "blur(15px)",
             borderRadius: "25px",
             padding: "40px",
@@ -159,34 +159,6 @@ function App() {
             <div> Pressure: {weather.main.pressure} hPa</div>
             <div> Visibility: {(weather.visibility / 1000).toFixed(1)} km</div>
           </div>
-
-          {/* Decorative Clouds */}
-          <div
-            style={{
-              position: "absolute",
-              top: "-20px",
-              right: "-20px",
-              width: "120px",
-              height: "120px",
-              background: "rgba(255,255,255,0.15)",
-              borderRadius: "50%",
-              filter: "blur(20px)",
-              zIndex: 0,
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              bottom: "-30px",
-              left: "-30px",
-              width: "150px",
-              height: "150px",
-              background: "rgba(255,255,255,0.15)",
-              borderRadius: "50%",
-              filter: "blur(25px)",
-              zIndex: 0,
-            }}
-          />
         </div>
       )}
     </div>
