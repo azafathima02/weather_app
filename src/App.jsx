@@ -4,12 +4,14 @@ const API_KEY = "03e1a5c30751fb347bda9957c0e6f903";
 const BASE_URL = "https://api.openweathermap.org/data/2.5";
 
 function App() {
-  const [city, setCity] = useState(null);
+  const [city, setCity] = useState(""); 
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [hasSearched, setHasSearched] = useState(false); 
 
   const fetchWeather = async (cityName) => {
+    if (!cityName) return;
     setLoading(true);
     setError(null);
     try {
@@ -21,114 +23,174 @@ function App() {
       setWeather(data);
     } catch (err) {
       setError(err.message);
+      setWeather(null); 
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchWeather(city);
-  }, []);
-
   const handleSearch = (e) => {
     e.preventDefault();
-    if (city.trim()) fetchWeather(city.trim());
+    if (city.trim()) {
+      setHasSearched(true); 
+      fetchWeather(city.trim());
+    }
   };
 
   return (
-    <div style={styles.container}>
-      {/* Animated Clouds */}
-      <div style={styles.cloud} />
-      <div style={{ ...styles.cloud, top: "80px", left: "60%", animationDuration: "40s" }} />
-      <div style={{ ...styles.cloud, top: "150px", left: "30%", animationDuration: "60s" }} />
-
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        fontFamily: "'Poppins', sans-serif",
+        padding: "50px 20px",
+      }}
+    >
       {/* Header */}
-      <header style={styles.header}>
-        <h1 style={styles.title}>🌤 Weather App</h1>
-        <p style={styles.subtitle}>Check live weather anywhere</p>
+      <header style={{ textAlign: "center", marginBottom: "40px" }}>
+        <h1 style={{ fontSize: "3rem", color: "#0b0a0aff", marginBottom: "10px" }}>
+          Weather App
+        </h1>
+        <p style={{ fontSize: "1.2rem", color: "#090909ff" }}>
+          Check real-time weather 
+        </p>
       </header>
 
       {/* Search Bar */}
-      <form onSubmit={handleSearch} style={styles.searchForm}>
+      <form
+        onSubmit={handleSearch}
+        style={{
+          display: "flex",
+          gap: "10px",
+          marginBottom: "40px",
+          justifyContent: "center",
+          flexWrap: "wrap",
+        }}
+      >
         <input
           type="text"
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder="Enter city"
-          style={styles.input}
+          style={{
+            padding: "12px 18px",
+            borderRadius: "10px",
+            border: "none",
+            fontSize: "16px",
+            outline: "none",
+            width: "250px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+          }}
         />
-        <button type="submit" style={styles.button}>
+        <button
+          type="submit"
+          style={{
+            padding: "12px 25px",
+            border: "none",
+            borderRadius: "10px",
+            background: "#ff8c00",
+            color: "#fff",
+            fontSize: "16px",
+            fontWeight: "bold",
+            cursor: "pointer",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+          }}
+        >
           Search
         </button>
       </form>
 
       {/* Loading & Error */}
-      {loading && <p style={styles.message}>Loading...</p>}
-      {error && <p style={{ ...styles.message, color: "#ff4c4c" }}>{error}</p>}
+      {loading && <p style={{ color: "#fff" }}>Loading...</p>}
+      {error && hasSearched && (
+        <p style={{ color: "#ff4c4c", fontWeight: "bold" }}>{error}</p>
+      )}
 
       {/* Weather Card */}
       {weather && !loading && (
-        <div style={styles.card}>
+        <div
+          style={{
+            background: "rgba(255, 255, 255, 0.2)",
+            backdropFilter: "blur(15px)",
+            borderRadius: "25px",
+            padding: "40px",
+            textAlign: "center",
+            maxWidth: "400px",
+            width: "90%",
+            boxShadow: "0 8px 25px rgba(0,0,0,0.3)",
+            color: "#010101ff",
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          {/* Weather Icon */}
           <img
             src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@4x.png`}
             alt="weather icon"
-            style={{ width: "120px" }}
+            style={{ width: "120px", marginBottom: "10px" }}
           />
-          <h2 style={styles.city}>
+
+          <h2 style={{ fontSize: "2rem", margin: "10px 0" }}>
             {weather.name}, {weather.sys.country}
           </h2>
-          <p style={styles.temp}>{Math.round(weather.main.temp)}°C</p>
-          <p style={styles.desc}>{weather.weather[0].description}</p>
+          <p style={{ fontSize: "3rem", margin: "10px 0" }}>
+            {Math.round(weather.main.temp)}°C
+          </p>
+          <p style={{ fontSize: "1.2rem", textTransform: "capitalize" }}>
+            {weather.weather[0].description}
+          </p>
 
-          <div style={styles.details}>
+          {/* Extra Details */}
+          <div
+            style={{
+              marginTop: "25px",
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "15px",
+              fontSize: "1rem",
+            }}
+          >
             <div> Feels: {Math.round(weather.main.feels_like)}°C</div>
             <div> Humidity: {weather.main.humidity}%</div>
             <div> Wind: {weather.wind.speed} m/s</div>
             <div> Pressure: {weather.main.pressure} hPa</div>
             <div> Visibility: {(weather.visibility / 1000).toFixed(1)} km</div>
           </div>
+
+          {/* Decorative Clouds */}
+          <div
+            style={{
+              position: "absolute",
+              top: "-20px",
+              right: "-20px",
+              width: "120px",
+              height: "120px",
+              background: "rgba(255,255,255,0.15)",
+              borderRadius: "50%",
+              filter: "blur(20px)",
+              zIndex: 0,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              bottom: "-30px",
+              left: "-30px",
+              width: "150px",
+              height: "150px",
+              background: "rgba(255,255,255,0.15)",
+              borderRadius: "50%",
+              filter: "blur(25px)",
+              zIndex: 0,
+            }}
+          />
         </div>
       )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    minHeight: "100vh",
-    background: "linear-gradient(to top, #67B26F, #4ca2cd)",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    padding: "50px 20px",
-    fontFamily: "'Poppins', sans-serif",
-    overflow: "hidden",
-    position: "relative",
-    color: "#fff",
-  },
-  cloud: {
-    position: "absolute",
-    top: "50px",
-    left: "-200px",
-    width: "200px",
-    height: "60px",
-    background: "rgba(255,255,255,0.5)",
-    borderRadius: "100px",
-    filter: "blur(20px)",
-    animation: "moveCloud 50s linear infinite",
-  },
-  header: { textAlign: "center", marginBottom: "40px", zIndex: 1 },
-  title: { fontSize: "3rem", marginBottom: "10px" },
-  subtitle: { fontSize: "1.2rem", color: "#f0f0f0" },
-  searchForm: { display: "flex", gap: "10px", marginBottom: "40px", flexWrap: "wrap", zIndex: 1 },
-  input: { padding: "12px 18px", borderRadius: "10px", border: "none", fontSize: "16px", outline: "none", width: "250px", boxShadow: "0 4px 12px rgba(0,0,0,0.2)" },
-  button: { padding: "12px 25px", border: "none", borderRadius: "10px", background: "#ff8c00", color: "#fff", fontSize: "16px", fontWeight: "bold", cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" },
-  message: { color: "#fff", fontSize: "1.2rem", marginBottom: "20px", zIndex: 1 },
-  card: { background: "rgba(255,255,255,0.2)", backdropFilter: "blur(15px)", borderRadius: "25px", padding: "40px", textAlign: "center", maxWidth: "400px", width: "90%", boxShadow: "0 8px 25px rgba(0,0,0,0.3)", color: "#fff", position: "relative", zIndex: 1 },
-  city: { fontSize: "2rem", margin: "10px 0" },
-  temp: { fontSize: "3rem", margin: "10px 0" },
-  desc: { fontSize: "1.2rem", textTransform: "capitalize" },
-  details: { marginTop: "25px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", fontSize: "1rem" },
-};
 
 export default App;
